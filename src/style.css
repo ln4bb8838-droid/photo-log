@@ -29,7 +29,8 @@ body {
   overscroll-behavior-y: none;
 }
 main {
-  padding: calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 84px);
+  /* 下はタブメニュー（浮いたカプセル）の分だけ空け、中身がメニューの下にも流れて透けて見えるようにする */
+  padding: max(8px, calc(env(safe-area-inset-top) + 16px)) 12px calc(env(safe-area-inset-bottom) + 104px);
   max-width: 900px;
   margin: 0 auto;
 }
@@ -167,17 +168,42 @@ input[type='checkbox'] { width: 20px; height: 20px; accent-color: var(--accent);
 
 /* タブ・バナー・トースト */
 .tabs {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
-  display: grid; grid-template-columns: repeat(5, 1fr);
-  background: rgba(17, 20, 24, 0.96); border-top: 1px solid var(--line);
-  padding-bottom: env(safe-area-inset-bottom);
-  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  /* iOS 26 の Liquid Glass 風: 画面の端から浮いた、すりガラスのカプセル */
+  position: fixed; z-index: 10;
+  left: 12px; right: 12px; bottom: max(10px, calc(env(safe-area-inset-bottom) - 8px));
+  max-width: 560px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px;
+  padding: 5px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05)), rgba(30, 34, 41, 0.5);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(255, 255, 255, 0.05), 0 10px 30px rgba(0, 0, 0, 0.45);
 }
-.tabs a { display: flex; flex-direction: column; align-items: center; padding: 6px 0 4px; color: var(--muted); text-decoration: none; font-size: 11px; }
-.tabs a .ic { font-size: 20px; line-height: 1.2; }
-.tabs a.on { color: var(--accent); }
-.banner { display: flex; gap: 8px; align-items: center; padding: calc(env(safe-area-inset-top) + 8px) 12px 8px; background: #3a2a0c; color: #ffe1a8; font-size: 13px; }
+.tabs a {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  min-height: 52px; padding: 5px 0 4px;
+  border-radius: 999px;
+  color: rgba(232, 236, 241, 0.82); text-decoration: none; font-size: 10.5px; font-weight: 500;
+  transition: background-color 0.2s, color 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.tabs a .ic { width: 25px; height: 25px; display: block; }
+.tabs a .ic svg { width: 100%; height: 100%; display: block; }
+.tabs a.on { color: var(--accent); background: rgba(255, 255, 255, 0.16); box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.25); }
+.tabs a.on .lbl { font-weight: 700; }
+/* 古い端末などで backdrop-filter が使えないときは、濃いめの背景で読みやすさを保つ */
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .tabs { background: rgba(30, 34, 41, 0.94); }
+}
+/* ステータスバーの裏に中身が流れ込んでも、時計などと重ならないよう背景色で覆う（セーフエリアが 0 なら高さ 0） */
+body::before {
+  content: ''; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top);
+  background: var(--bg); z-index: 15; pointer-events: none;
+}
+.banner { display: flex; gap: 8px; align-items: center; padding: max(8px, calc(env(safe-area-inset-top) + 12px)) 12px 8px; background: #3a2a0c; color: #ffe1a8; font-size: 13px; }
 .banner button { flex: none; min-height: 34px; padding: 4px 10px; }
 .banner + main { padding-top: 8px; }
-.banner.hidden + main { padding-top: calc(env(safe-area-inset-top) + 8px); }
-.toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 84px); transform: translateX(-50%); background: #2c333d; color: var(--text); padding: 10px 16px; border-radius: 12px; z-index: 50; max-width: 90vw; font-size: 14px; box-shadow: 0 4px 20px rgba(0,0,0,0.5); }
+.banner.hidden + main { padding-top: max(8px, calc(env(safe-area-inset-top) + 16px)); }
+.toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 92px); transform: translateX(-50%); background: #2c333d; color: var(--text); padding: 10px 16px; border-radius: 12px; z-index: 50; max-width: 90vw; font-size: 14px; box-shadow: 0 4px 20px rgba(0,0,0,0.5); }
