@@ -5,8 +5,8 @@ import { ensureThreshold, reprocessRegion } from '../imaging/client';
 import { noiseBandFrom } from '../imaging/core';
 import { state } from '../state';
 import { REGIONS } from '../types';
-import { play, playTest, setSoundMethod, soundDiagnostics, unlockAudio, type SoundMethod } from '../sound';
-import { clear, daysBetween, fmtDate, fmtPct, h, regionPicker, segmented, toast } from '../ui';
+import { play, playTest, unlockAudio } from '../sound';
+import { clear, daysBetween, fmtDate, fmtPct, h, regionPicker, toast } from '../ui';
 
 async function saveZip(data: Uint8Array, name: string): Promise<'shared' | 'downloaded' | 'cancelled'> {
   const file = new File([data as BlobPart], name, { type: 'application/zip' });
@@ -62,27 +62,7 @@ export function settingsView(root: HTMLElement): () => void {
       toast(on ? 'シャッターの音をオンにしました' : 'シャッターの音をオフにしました');
     });
     const testBtn = h('button', { type: 'button' }, '音を試す');
-    const diag = h('p', { class: 'small muted' }, soundDiagnostics());
-    testBtn.addEventListener('click', () => {
-      playTest();
-      setTimeout(() => (diag.textContent = soundDiagnostics()), 1200);
-    });
-    const methodSeg = segmented(
-      [
-        { value: 'auto', label: '自動' },
-        { value: 'element', label: '方式A' },
-        { value: 'webaudio', label: '方式B' },
-      ],
-      settings.soundMethod ?? 'auto',
-      async (v) => {
-        setSoundMethod(v as SoundMethod);
-        await updateSettings((s) => {
-          if (v === 'auto') delete s.soundMethod;
-          else s.soundMethod = v as SoundMethod;
-        });
-        diag.textContent = soundDiagnostics();
-      },
-    );
+    testBtn.addEventListener('click', () => playTest());
 
     // 前回の撮影から
     const since = REGIONS.map((r) => {
@@ -231,9 +211,6 @@ export function settingsView(root: HTMLElement): () => void {
         h('p', { class: 'small muted' }, 'タイマーのカウント、シャッターが切れた瞬間（カシャ）、連写の終わり（高い音）で鳴らします。画面が見えない頭頂部の撮影向けです。'),
         h('div', { class: 'buttons' }, testBtn),
         h('p', { class: 'small muted' }, 'iPhone では、撮影画面で「カメラを起動」やシャッターをタップしたあとに鳴ります。音が小さいときは本体の音量ボタンで上げてください。'),
-        h('div', { class: 'field' }, h('span', {}, '鳴らし方（鳴らないときに切り替えて「音を試す」）'), methodSeg),
-        h('p', { class: 'small muted' }, '方式A は audio 要素、方式B は Web Audio。自動はホーム画面版なら方式A、Safari なら方式B です。'),
-        diag,
       ),
       h(
         'section',
