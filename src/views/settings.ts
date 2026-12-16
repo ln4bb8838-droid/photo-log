@@ -5,6 +5,7 @@ import { ensureThreshold, reprocessRegion } from '../imaging/client';
 import { noiseBandFrom } from '../imaging/core';
 import { state } from '../state';
 import { REGIONS } from '../types';
+import { beep, shutterClick, unlockAudio } from '../sound';
 import { clear, daysBetween, fmtDate, fmtPct, h, regionPicker, toast } from '../ui';
 
 async function saveZip(data: Uint8Array, name: string): Promise<'shared' | 'downloaded' | 'cancelled'> {
@@ -44,6 +45,28 @@ export function settingsView(root: HTMLElement): () => void {
         else delete s.startDate;
       });
       toast('服薬開始日を保存しました');
+    });
+
+    // シャッターの音
+    const soundOn = settings.shutterSound !== false;
+    const soundBox = h('input', { type: 'checkbox', checked: soundOn }) as HTMLInputElement;
+    soundBox.addEventListener('change', async () => {
+      const on = soundBox.checked;
+      if (on) {
+        unlockAudio();
+        shutterClick();
+      }
+      await updateSettings((s) => {
+        s.shutterSound = on;
+      });
+      toast(on ? 'シャッターの音をオンにしました' : 'シャッターの音をオフにしました');
+    });
+    const testBtn = h('button', { type: 'button' }, '音を試す');
+    testBtn.addEventListener('click', () => {
+      unlockAudio();
+      beep(660, 100);
+      setTimeout(() => shutterClick(), 400);
+      setTimeout(() => beep(1320, 200), 900);
     });
 
     // 前回の撮影から
@@ -185,6 +208,15 @@ export function settingsView(root: HTMLElement): () => void {
 
     body.append(
       h('section', { class: 'card' }, h('h2', {}, '服薬を始めた日'), start, h('p', { class: 'small muted' }, 'グラフに縦線で表示します。')),
+      h(
+        'section',
+        { class: 'card' },
+        h('h2', {}, 'シャッターの音'),
+        h('label', { class: 'row' }, soundBox, ' 撮影のときに音で知らせる'),
+        h('p', { class: 'small muted' }, 'タイマーのカウント、シャッターが切れた瞬間（カシャ）、連写の終わり（高い音）で鳴らします。画面が見えない頭頂部の撮影向けです。'),
+        h('div', { class: 'buttons' }, testBtn),
+        h('p', { class: 'small muted' }, 'iPhone では、撮影画面で「カメラを起動」やシャッターをタップしたあとに鳴ります。音が小さいときは本体の音量ボタンで上げてください。'),
+      ),
       h(
         'section',
         { class: 'card' },

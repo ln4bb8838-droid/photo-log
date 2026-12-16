@@ -29,6 +29,14 @@ function roiSvg(roi: Roi | undefined, w: number, hgt: number): SVGSVGElement | n
   return svg;
 }
 
+/** 狭い画面の選択欄に収まるよう短く: 今年なら年を省く */
+function fmtShort(t: number): string {
+  const d = new Date(t);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const md = `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return d.getFullYear() === new Date().getFullYear() ? md : `${d.getFullYear()}/${md}`;
+}
+
 export function compareView(root: HTMLElement): () => void {
   const urls = new UrlBag();
   const body = h('div');
@@ -64,7 +72,7 @@ export function compareView(root: HTMLElement): () => void {
     const sel = (cur: Photo, set: (id: string) => void) => {
       const s = h('select', {}) as HTMLSelectElement;
       for (const p of photos) {
-        const o = h('option', { value: p.id }, `${fmtDate(p.takenAt, true)}${p.id === region.referencePhotoId ? '（基準）' : ''}`);
+        const o = h('option', { value: p.id }, `${fmtShort(p.takenAt)}${p.id === region.referencePhotoId ? '（基準）' : ''}`);
         if (p.id === cur.id) o.selected = true;
         s.append(o);
       }
@@ -160,7 +168,9 @@ export function compareView(root: HTMLElement): () => void {
       const diff = rb - ra;
       const pt = (diff * 100).toFixed(1);
       const sign = diff > 0 ? '+' : '';
-      if (isWithinNoise(diff, band)) {
+      if (Math.abs(diff) < 0.0005) {
+        verdict = h('p', { class: 'verdict same' }, '差なし（0.0pt）');
+      } else if (isWithinNoise(diff, band)) {
         verdict = h('p', { class: 'verdict same' }, `変化なし（差 ${sign}${pt}pt はブレ幅 ±${(band! * 100).toFixed(1)}pt の内側）`);
       } else {
         const dir = diff > 0 ? '頭皮の見える割合が増えた' : '頭皮の見える割合が減った';

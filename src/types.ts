@@ -63,6 +63,8 @@ export interface Settings {
   threshold: Partial<Record<RegionId, number>>;
   /** 再現性テストで測った指標のブレ幅（割合, 0..1） */
   noiseBand: Partial<Record<RegionId, number>>;
+  /** シャッターの音（タイマーのカウント・シャッターの瞬間・連写の終わり）。未設定はオン */
+  shutterSound?: boolean;
 }
 
 export const REGIONS: { id: RegionId; name: string }[] = [
