@@ -14,6 +14,13 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--text); }
+/*
+ * iOS のホーム画面版（standalone・ステータスバー透過）では、中身が画面より短いと
+ * 画面の高さが上のセーフエリアの分だけ短く扱われ、下に固定したタブメニューが浮き上がる。
+ * 高さをその分だけ足して、どのタブでもメニューが画面の下端にそろうようにする。
+ * Safari のタブではセーフエリアが 0 なので影響しない。
+ */
+html { min-height: calc(100% + env(safe-area-inset-top)); }
 body {
   font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', system-ui, sans-serif;
   font-size: 16px;
