@@ -1,7 +1,7 @@
 // 撮影画面: ライブ映像に前回の写真を半透明で重ね、タイマーと連写で撮る。
-import { getRegion, listPhotos, newId, putPhoto, putRegion, requestPersist } from '../db';
+import { getRegion, getSettings, listPhotos, newId, putPhoto, putRegion, requestPersist } from '../db';
 import { drawToImg, fitSize, makeThumb, canvasToBlob, pickSharpest } from '../imaging/client';
-import { beep, unlockAudio } from '../sound';
+import { beep, shutterClick, unlockAudio } from '../sound';
 import { state } from '../state';
 import type { Conditions, Photo, RegionId } from '../types';
 import { regionName } from '../types';
@@ -40,6 +40,10 @@ export function captureView(root: HTMLElement): () => void {
   const startBtn = h('button', { type: 'button', class: 'primary big' }, 'カメラを起動');
   const shutter = h('button', { type: 'button', class: 'shutter', 'aria-label': '撮影', disabled: true });
   const info = h('p', { class: 'muted small' });
+  const soundInfo = h('p', { class: 'muted small' });
+  void getSettings().then((st) => {
+    soundInfo.textContent = `シャッターの音: ${st.shutterSound !== false ? 'オン' : 'オフ'}（設定で切り替え）`;
+  });
 
   const onOrient = (e: DeviceOrientationEvent) => {
     if (e.beta === null || e.gamma === null) return;
@@ -144,13 +148,15 @@ export function captureView(root: HTMLElement): () => void {
   async function shoot() {
     if (busy || !stream) return;
     busy = true;
+    // タップの中で（await より前に）音を解錠しておく。iOS ではこれがないとタイマー後に鳴らない
     unlockAudio();
     shutter.disabled = true;
     try {
+      const sound = (await getSettings()).shutterSound !== false;
       for (let s = timerSec; s > 0; s--) {
         if (disposed) return;
         countdown.textContent = String(s);
-        beep(660, 100);
+        if (sound) beep(660, 100);
         await sleep(1000);
       }
       countdown.textContent = '';
@@ -161,6 +167,7 @@ export function captureView(root: HTMLElement): () => void {
       const frames: HTMLCanvasElement[] = [];
       const smalls = [];
       const sm = fitSize(w, hgt, 320);
+      if (sound) shutterClick();
       for (let i = 0; i < BURST; i++) {
         const c = document.createElement('canvas');
         c.width = w;
@@ -170,7 +177,7 @@ export function captureView(root: HTMLElement): () => void {
         smalls.push(drawToImg(c, w, hgt, sm.w, sm.h));
         if (i < BURST - 1) await sleep(BURST_GAP_MS);
       }
-      beep(1320, 200);
+      if (sound) beep(1320, 200);
       const best = await pickSharpest(smalls);
       review(frames[best], tiltAtShot);
     } catch (e) {
@@ -305,6 +312,7 @@ export function captureView(root: HTMLElement): () => void {
     camBox,
     h('div', { class: 'row' }, tiltBtn, levelText),
     info,
+    soundInfo,
   );
 
   const picker = regionPicker(state.region, (r) => {

@@ -56,11 +56,28 @@ select, textarea, input[type='date'] {
   width: 100%;
 }
 textarea { resize: vertical; margin: 6px 0; }
-input[type='range'] { width: 100%; accent-color: var(--accent); }
+/* iOS Safari の日付入力は width:100% を無視して固有の幅で広がるので、見た目を自前にして幅を効かせる */
+input[type='date'] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 42px;
+  text-align: left;
+}
+input[type='date']::-webkit-date-and-time-value { text-align: left; }
+select { min-width: 0; max-width: 100%; }
+/* 中身が長くても親の幅を超えないようにする */
+.card, .field, .sheet, main { min-width: 0; }
+p, .note, .row-between span, .pick-detail { overflow-wrap: anywhere; }
+.buttons > button { min-width: 0; }
+input[type='range'] { width: 100%; margin: 6px 0; accent-color: var(--accent); }
 input[type='checkbox'] { width: 20px; height: 20px; accent-color: var(--accent); }
 
 .seg { display: flex; gap: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 2px; margin: 6px 0; }
-.seg button { flex: 1; border: 0; background: transparent; min-height: 36px; padding: 6px 8px; border-radius: 8px; }
+.seg button { flex: 1 1 0; min-width: 0; border: 0; background: transparent; min-height: 36px; padding: 6px 4px; border-radius: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 360px) { .seg button { font-size: 14px; } }
 .seg button.on { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
 
 .field { margin: 8px 0; }
@@ -88,7 +105,7 @@ input[type='checkbox'] { width: 20px; height: 20px; accent-color: var(--accent);
 .review-img { width: 100%; border-radius: 14px; background: #000; display: block; }
 
 /* 履歴 */
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(140px, 100%), 1fr)); gap: 10px; }
 .thumb { padding: 0; text-align: left; overflow: hidden; display: flex; flex-direction: column; }
 .thumb img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; background: #000; display: block; }
 .thumb-meta { padding: 6px 8px; font-size: 13px; }
@@ -106,10 +123,11 @@ input[type='checkbox'] { width: 20px; height: 20px; accent-color: var(--accent);
 .lm-canvas { display: block; margin: 8px auto; touch-action: none; border-radius: 8px; }
 
 /* 比較 */
-.pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.pick label { font-size: 13px; color: var(--muted); }
+.pick { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.pick label { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 4px; min-width: 0; }
+.pick select { flex: 1; }
 .cmp-frame { margin: 8px 0; }
-.side { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
 .cmp-box { position: relative; background: #000; border-radius: 10px; overflow: hidden; }
 .cmp-box img { width: 100%; display: block; }
 .cmp-box.stack img.top { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
@@ -117,7 +135,7 @@ input[type='checkbox'] { width: 20px; height: 20px; accent-color: var(--accent);
 .split-line { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--accent); transform: translateX(-1px); pointer-events: none; }
 .roi-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .roi-svg circle, .roi-svg polygon { fill: none; stroke: var(--accent); stroke-width: 3; stroke-dasharray: 8 6; vector-effect: non-scaling-stroke; }
-.metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.metrics { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
 .num { font-size: 26px; font-weight: 700; }
 .verdict { font-weight: 600; font-size: 17px; }
 .verdict.same { color: var(--ok); }
