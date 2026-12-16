@@ -8,18 +8,11 @@
 //  - element : <audio> 要素で WAV を鳴らす。ホーム画面に追加した版（standalone）では
 //              AudioContext がカメラ起動や画面の切り替えで止まったまま（interrupted）になり
 //              鳴らないことがあるため、こちらを使う
-// 「自動」はホーム画面版なら element、Safari なら webaudio。設定画面で手動でも切り替えられる。
+// ホーム画面版なら element、Safari なら webaudio を自動で選ぶ。
 
-export type SoundMethod = 'auto' | 'webaudio' | 'element';
 type Kind = 'tick' | 'shutter' | 'done';
 
 const RATE = 44100;
-let method: SoundMethod = 'auto';
-
-export function setSoundMethod(m: SoundMethod | undefined): void {
-  method = m ?? 'auto';
-}
-
 export function isStandalone(): boolean {
   return (
     window.matchMedia?.('(display-mode: standalone)').matches === true ||
@@ -28,7 +21,6 @@ export function isStandalone(): boolean {
 }
 
 export function effectiveMethod(): 'webaudio' | 'element' {
-  if (method !== 'auto') return method;
   return isStandalone() ? 'element' : 'webaudio';
 }
 
@@ -216,20 +208,6 @@ export function playTest(): void {
   play('tick');
   setTimeout(() => play('shutter'), 450);
   setTimeout(() => play('done'), 950);
-}
-
-/** 設定画面に出す診断 */
-export function soundDiagnostics(): string {
-  const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
-  const m = effectiveMethod();
-  const parts = [
-    `表示: ${isStandalone() ? 'ホーム画面版' : 'ブラウザ'}`,
-    `方式: ${m === 'webaudio' ? 'Web Audio' : 'audio要素'}${method === 'auto' ? '（自動）' : ''}`,
-  ];
-  if (m === 'webaudio') parts.push(`状態: ${ctx ? ctx.state : '未作成'}`);
-  else parts.push(`解錠: ${(Object.keys(WAVES) as Kind[]).filter((k) => players[k]?.unlocked).length}/3`);
-  parts.push(`audioSession: ${session ? session.type : 'なし'}`);
-  return parts.join('／');
 }
 
 // アプリが裏に回って戻ってきたら、次のタップで作り直せるよう止まった AudioContext を捨てる

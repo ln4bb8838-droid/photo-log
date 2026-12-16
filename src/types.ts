@@ -65,8 +65,6 @@ export interface Settings {
   noiseBand: Partial<Record<RegionId, number>>;
   /** シャッターの音（タイマーのカウント・シャッターの瞬間・連写の終わり）。未設定はオン */
   shutterSound?: boolean;
-  /** 音の鳴らし方。未設定は自動（ホーム画面版は audio 要素、ブラウザは Web Audio） */
-  soundMethod?: 'auto' | 'webaudio' | 'element';
 }
 
 export const REGIONS: { id: RegionId; name: string }[] = [
