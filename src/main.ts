@@ -78,7 +78,25 @@ void getSettings().then((s) => setSoundMethod(s.soundMethod));
 route();
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  // 新しい版の Service Worker に切り替わったら、一度だけ読み込み直して新しい画面にする
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || reloaded) return;
+    reloaded = true;
+    location.reload();
+  });
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register(import.meta.env.BASE_URL + 'sw.js').catch(() => undefined);
+    navigator.serviceWorker
+      .register(import.meta.env.BASE_URL + 'sw.js', { updateViaCache: 'none' })
+      .then((reg) => {
+        // ホーム画面版は裏から戻っても読み込み直さないので、戻るたびに更新を確かめる
+        const check = () => void reg.update().catch(() => undefined);
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') check();
+        });
+        check();
+      })
+      .catch(() => undefined);
   });
 }

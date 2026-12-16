@@ -43,8 +43,12 @@ function serviceWorker(): Plugin {
   };
 }
 
+// 設定画面に出す版の名前（GitHub Actions ではコミットの短い ID）
+const BUILD = `${(process.env.GITHUB_SHA ?? 'local').slice(0, 7)} ${new Date().toISOString().slice(0, 16).replace('T', ' ')}Z`;
+
 export default defineConfig({
   base: BASE,
+  define: { __APP_BUILD__: JSON.stringify(BUILD) },
   plugins: [serviceWorker()],
   worker: { format: 'es' },
   build: { target: 'es2020' },

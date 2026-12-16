@@ -259,6 +259,7 @@ export function settingsView(root: HTMLElement): () => void {
         { class: 'card' },
         h('h2', {}, 'このアプリについて'),
         h('p', { class: 'small muted' }, '写真と数値はこの端末の中（IndexedDB）だけに保存し、外部へは一切送りません。アクセス解析や広告もありません。数値は自分の写真どうしを比べるための目安で、医学的な判定ではありません。'),
+        h('p', { class: 'small muted' }, `版: ${__APP_BUILD__}`),
       ),
     );
     void renderRepro();
