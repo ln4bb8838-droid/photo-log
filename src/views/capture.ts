@@ -1,7 +1,7 @@
 // 撮影画面: ライブ映像に前回の写真を半透明で重ね、タイマーと連写で撮る。
 import { getRegion, getSettings, listPhotos, newId, putPhoto, putRegion, requestPersist } from '../db';
 import { drawToImg, fitSize, makeThumb, canvasToBlob, pickSharpest } from '../imaging/client';
-import { beep, shutterClick, unlockAudio } from '../sound';
+import { play, playTest, unlockAudio } from '../sound';
 import { state } from '../state';
 import type { Conditions, Photo, RegionId } from '../types';
 import { regionName } from '../types';
@@ -156,7 +156,7 @@ export function captureView(root: HTMLElement): () => void {
       for (let s = timerSec; s > 0; s--) {
         if (disposed) return;
         countdown.textContent = String(s);
-        if (sound) beep(660, 100);
+        if (sound) play('tick');
         await sleep(1000);
       }
       countdown.textContent = '';
@@ -167,7 +167,7 @@ export function captureView(root: HTMLElement): () => void {
       const frames: HTMLCanvasElement[] = [];
       const smalls = [];
       const sm = fitSize(w, hgt, 320);
-      if (sound) shutterClick();
+      if (sound) play('shutter');
       for (let i = 0; i < BURST; i++) {
         const c = document.createElement('canvas');
         c.width = w;
@@ -177,7 +177,7 @@ export function captureView(root: HTMLElement): () => void {
         smalls.push(drawToImg(c, w, hgt, sm.w, sm.h));
         if (i < BURST - 1) await sleep(BURST_GAP_MS);
       }
-      if (sound) beep(1320, 200);
+      if (sound) play('done');
       const best = await pickSharpest(smalls);
       review(frames[best], tiltAtShot);
     } catch (e) {
@@ -312,7 +312,7 @@ export function captureView(root: HTMLElement): () => void {
     camBox,
     h('div', { class: 'row' }, tiltBtn, levelText),
     info,
-    soundInfo,
+    h('div', { class: 'row' }, soundInfo, h('button', { type: 'button', onclick: () => playTest() }, '音を試す')),
   );
 
   const picker = regionPicker(state.region, (r) => {

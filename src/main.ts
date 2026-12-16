@@ -2,6 +2,7 @@ import './style.css';
 import { needsExportReminder } from './backup';
 import { getSettings, listPhotos } from './db';
 import { navigate } from './state';
+import { setSoundMethod } from './sound';
 import { captureView } from './views/capture';
 import { compareView } from './views/compare';
 import { graphView } from './views/graph';
@@ -59,6 +60,7 @@ async function updateBanner() {
 
 window.addEventListener('hashchange', route);
 document.addEventListener('photolog:exported', () => void updateBanner());
+void getSettings().then((s) => setSoundMethod(s.soundMethod));
 route();
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
